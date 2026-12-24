@@ -1,0 +1,9 @@
+# Same manifests as k8s/, using an image built on this machine instead of one from a registry.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../k8s
+images:
+  - name: ghcr.io/suhanapatel24/cloud-native-task-manager
+    newName: cloud-native-task-manager
+    newTag: local

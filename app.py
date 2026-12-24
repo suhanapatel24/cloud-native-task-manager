@@ -1,6 +1,8 @@
 import os
+import time
 from flask import Flask, jsonify, request
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy.exc import OperationalError
 
 db = SQLAlchemy()
 
@@ -20,18 +22,34 @@ class Task(db.Model):
             "completed": self.completed,
         }
 
+def create_tables(attempts=30, delay=2):
+    """Create the schema, waiting for the database if it is still starting."""
+    for attempt in range(1, attempts + 1):
+        try:
+            db.create_all()
+            return
+        except OperationalError as exc:
+            code = exc.orig.args[0] if exc.orig.args else None
+            if code == 1050:  # MySQL "table already exists": another replica got there first
+                return
+            if attempt == attempts:
+                raise
+            time.sleep(delay)
+
 def create_app(config=None):
     app = Flask(__name__)
     app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv(
         "DATABASE_URL", "sqlite:///tasks.db"
     )
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+    # Check a pooled connection before using it, so a database restart does not fail the next request.
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     if config:
         app.config.update(config)
     db.init_app(app)
 
     with app.app_context():
-        db.create_all()
+        create_tables()
 
     @app.get("/healthz")
     def health():

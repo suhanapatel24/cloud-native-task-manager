@@ -2,6 +2,8 @@
 
 A backend + DevOps portfolio project: a RESTful task-management API with persistent SQL storage, containerized local development, automated tests, and a path to Kubernetes deployment.
 
+Deployed and tested on a local Kubernetes cluster with MySQL 8.4 ([evidence](docs/deployment-evidence.md)).
+
 ## Why this project
 This is not a copied tutorial application. It uses a small real application domain to demonstrate API design, persistence, validation, containerization, health checks, and delivery practices.
 
